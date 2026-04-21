@@ -1,416 +1,519 @@
-"use client"; 
+"use client";
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { motion, AnimatePresence } from 'framer-motion';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useGSAP } from '@gsap/react';
-import { Menu, X, ArrowRight, Loader2, CheckCircle2, ChevronDown, BarChart3, Briefcase, Globe, Target, Users, MessageCircle, Link } from 'lucide-react';
-import { ImageSlider } from "@/components/ui/image-slider";
-import { MagneticButton } from "@/components/ui/magnetic-button";
-
-if (typeof window !== 'undefined') {
-  gsap.registerPlugin(ScrollTrigger);
-}
+import SpinningLogo from '@/components/ui/SpinningLogo';
 
 export default function Home() {
-  const containerRef = useRef<HTMLElement>(null);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeProject, setActiveProject] = useState<number>(0);
-  const [isMobile, setIsMobile] = useState(true);
-  
-  const [formData, setFormData] = useState({ name: '', email: '', company: '', message: '' });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [isHovering, setIsHovering] = useState(false);
-
-  // --- GSAP CORPORATE PHYSICS ---
-  useGSAP(() => {
-    gsap.utils.toArray('.mckinsey-reveal').forEach((text: any) => {
-      gsap.fromTo(text, 
-        { y: 60, opacity: 0, clipPath: 'polygon(0 0, 100% 0, 100% 0, 0 0)' },
-        { 
-          y: 0, opacity: 1, clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)', 
-          duration: 1.2, ease: "power4.out", force3D: true,
-          scrollTrigger: { trigger: text.parentElement, start: "top 85%" }
-        }
-      );
-    });
-
-    gsap.utils.toArray('.parallax-image').forEach((img: any) => {
-      gsap.fromTo(img, 
-        { yPercent: -15, scale: 1.1 }, 
-        { yPercent: 15, scale: 1, ease: "none", scrollTrigger: { trigger: img.parentElement, start: "top bottom", end: "bottom top", scrub: true } }
-      );
-    });
-
-    gsap.fromTo('.bento-item',
-      { opacity: 0, y: 30 },
-      { opacity: 1, y: 0, duration: 1, stagger: 0.1, ease: "power3.out", scrollTrigger: { trigger: '.bento-grid', start: "top 80%" } }
-    );
-  }, { scope: containerRef });
+  const [showSplash, setShowSplash] = useState(true);
+  const [fadeSplash, setFadeSplash] = useState(false);
 
   useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 768);
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
+    const fadeTimer = setTimeout(() => { setFadeSplash(true); }, 2500);
+    const removeTimer = setTimeout(() => { setShowSplash(false); }, 3200);
+    return () => { clearTimeout(fadeTimer); clearTimeout(removeTimer); };
   }, []);
 
-  const handleContactSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    try {
-      await fetch("https://formsubmit.co/ajax/preciousgiftfortune@gmail.com", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify({
-          name: formData.name, email: formData.email, company: formData.company, message: formData.message,
-          _subject: `Corporate Inquiry from ${formData.name} (${formData.company})`
-        })
-      });
-      setIsSubmitting(false); setIsSubmitted(true);
-      setFormData({ name: '', email: '', company: '', message: '' }); 
-    } catch (error) {
-      console.error(error);
-      setIsSubmitting(false);
-      window.location.href = `mailto:preciousgiftfortune@gmail.com?subject=Inquiry from ${formData.name}&body=${formData.message}`;
-    }
-  };
-
-  const services = [
-    { title: "Project Management", desc: "Structured planning, team coordination, risk management, and execution from initiation to completion.", icon: Briefcase },
-    { title: "Event Management", desc: "Flawless logistics, volunteer coordination, and seamless program structuring for high-impact experiences.", icon: Globe },
-    { title: "Stakeholder Negotiation", desc: "Effective communication, conflict resolution, and engagement strategies for mutually beneficial outcomes.", icon: Users },
-    { title: "Business Support", desc: "Process review, workflow optimization, and operational support to create scalable systems.", icon: Target },
-    { title: "Data Insights", desc: "Performance tracking and data interpretation to drive improved results and executive decision-making.", icon: BarChart3 }
-  ];
-
-  const projects = [
-    { title: "Easter Camp Project", client: "Boy Child Development Initiative", year: "2025", img: "eastercamp.jpeg", desc: "Coordinated over 40 participants and 20 facilitators. Managed logistics, planning, and stakeholder communication for a high-impact mentorship program." },
-    { title: "Boys to Men Club", client: "Mentorship Initiative", year: "Ongoing", img: "boystomen.jpeg", desc: "Designed and implemented an ongoing structural framework to guide youth development through accountable, measurable milestones." },
-    { title: "Kings Crown Hub", client: "Kings Crown", year: "2024", img: "kingscrown-hub.jpeg", desc: "Managed stakeholder alignment and complex logistical deployment for comprehensive skills development programs." },
-    { title: "Summer Camp Programs", client: "Youth Outreach", year: "2024", img: "summercamp-1.jpeg", desc: "Comprehensive event planning, scheduling, and resource management for massive community youth initiatives." }
-  ];
+  if (showSplash) {
+    return (
+      <div className={`fixed inset-0 z-[9999] bg-[#0A1128] flex flex-col items-center justify-center transition-opacity duration-700 ease-in-out ${fadeSplash ? 'opacity-0' : 'opacity-100'}`}>
+        <div className="relative flex flex-col items-center justify-center animate-pulse duration-1000">
+          <div className="absolute inset-0 bg-[#D4AF37] blur-[80px] opacity-30 rounded-full w-48 h-48 mx-auto"></div>
+          <Image src="/images/logo-transparent.png" alt="PGF Logo" width={300} height={160} style={{ width: 'auto', height: 'auto' }} className="h-32 md:h-40 relative z-10 object-contain drop-shadow-2xl" priority />
+          <h1 className="mt-8 text-[#D4AF37] font-sans tracking-[0.4em] uppercase text-sm font-bold relative z-10 text-center px-4">
+            Welcome to P.G.F.
+          </h1>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <main ref={containerRef} className="min-h-screen bg-gradient-to-b from-[#F4F4F0] to-[#E9E8E3] text-[#001133] selection:bg-[#B76E79] selection:text-white font-sans overflow-x-hidden">
+    <main className="bg-[#0A1128] text-white font-sans scroll-smooth overflow-x-hidden">
       
-      {/* CORPORATE NAVBAR */}
-      <header className="fixed top-0 w-full z-50 bg-[#F4F4F0]/80 backdrop-blur-xl py-4 border-b border-[#001133]/10 transition-all shadow-sm">
-        <div className="max-w-7xl mx-auto px-6 md:px-12 flex justify-between items-center">
-          <div className="flex items-center gap-3">
-            <div className="relative w-[80px] h-[40px]">
-               <Image src="/images/logo-transparent.png" alt="PGF Logo" fill className="object-contain" />
-            </div>
-            <span className="hidden md:inline-block w-px h-6 bg-[#001133]/20"></span>
-            <span className="hidden md:inline-block text-[10px] font-bold tracking-[0.2em] uppercase text-[#B76E79]">Consulting</span>
+      {/* --- NAVIGATION --- */}
+      <nav className="fixed top-0 w-full z-50 bg-[#0A1128]/95 backdrop-blur-xl border-b border-white/10 transition-colors duration-300">
+        <div className="flex justify-between items-center px-6 md:px-12 py-4 md:py-5 max-w-[1920px] mx-auto">
+          <div className="flex items-center">
+             <Image src="/images/logo-transparent.png" alt="PGF Logo" width={200} height={80} style={{ width: 'auto', height: 'auto' }} className="h-12 md:h-16 lg:h-20 object-contain" priority />
           </div>
           
-          <nav className="hidden md:flex gap-10 text-[11px] font-bold tracking-[0.15em] uppercase">
-            {['About', 'Credentials', 'Services', 'Portfolio', 'Contact'].map((item) => (
-              <a key={item} href={`#${item.toLowerCase()}`} className="hover:text-[#B76E79] transition-colors relative group">
-                {item}
-                <span className="absolute -bottom-1 left-0 w-0 h-px bg-[#B76E79] transition-all duration-300 group-hover:w-full"></span>
-              </a>
-            ))}
-          </nav>
-          
-          {/* MOBILE TOGGLE BUTTON */}
-          <button aria-label="Toggle navigation menu" className="md:hidden text-[#001133]" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
-            {mobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
-          </button>
-        </div>
-
-        {/* MOBILE NAVIGATION DROPDOWN */}
-        <AnimatePresence>
-          {mobileMenuOpen && (
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.2 }}
-              className="absolute top-full left-0 w-full bg-[#F4F4F0]/95 backdrop-blur-xl border-b border-[#001133]/10 shadow-2xl py-6 px-6 md:hidden flex flex-col gap-6"
-            >
-              {['About', 'Credentials', 'Services', 'Portfolio', 'Contact'].map((item) => (
-                <a 
-                  key={item} 
-                  href={`#${item.toLowerCase()}`} 
-                  className="text-[#001133] text-xs font-bold tracking-[0.2em] uppercase border-b border-[#001133]/5 pb-4 hover:text-[#B76E79] transition-colors"
-                  onClick={() => setMobileMenuOpen(false)} // Closes menu when clicked
-                >
-                  {item}
-                </a>
-              ))}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </header>
-
-      {/* HERO: FLIPPING CARD ON TOP, TEXT CENTERED */}
-      <section className="pt-32 pb-20 px-6 md:px-12 max-w-7xl mx-auto min-h-[90vh] flex flex-col items-center justify-center relative z-10 text-center">
-        
-        <div className="relative z-20 mckinsey-reveal flex justify-center mb-12 w-full">
-          <div className={`group [perspective:1200px] w-full max-w-[400px] aspect-[2/1] ${!isMobile ? 'cursor-none' : ''}`} onMouseEnter={() => setIsHovering(true)} onMouseLeave={() => setIsHovering(false)}>
-            <div className="relative w-full h-full transition-transform duration-1000 [transform-style:preserve-3d] group-hover:[transform:rotateY(180deg)] will-change-transform">
-              
-              <div className="absolute inset-0 [backface-visibility:hidden]">
-                <div className="w-full h-full relative flex items-center justify-center bg-white/40 backdrop-blur-sm rounded-2xl border border-[#001133]/10 shadow-xl">
-                  <Image src="/images/logo-transparent.png" alt="PGF Luxury Logo" fill priority sizes="(max-width: 768px) 300px, 400px" className="object-contain p-8 drop-shadow-xl" />
-                </div>
-              </div>
-
-              <div className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)] rounded-2xl shadow-[0_20px_50px_rgba(183,110,121,0.2)] border border-[#D4AF37]/50 flex flex-col items-center justify-center p-6 overflow-hidden bg-gradient-to-br from-[#001133] to-[#000511]">
-                <Globe className="text-[#D4AF37] mb-4 opacity-90 drop-shadow-md z-10" size={40} />
-                <h3 className="text-white font-serif italic text-2xl md:text-3xl font-bold z-10 text-center">Precious Gift Fortune</h3>
-                <p className="text-[#B76E79] text-xs tracking-[0.3em] uppercase mt-3 font-black z-10 text-center">Consulting Firm</p>
-              </div>
-
-            </div>
-          </div>
-        </div>
-
-        <div className="z-20 max-w-4xl flex flex-col items-center">
-          <div className="overflow-hidden mb-6">
-            <h1 className="font-serif text-5xl md:text-7xl lg:text-[4.5rem] leading-[1.05] tracking-tight text-[#001133] mckinsey-reveal">
-              Clarity. Structure. <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#B76E79] to-[#D4AF37] italic">Execution.</span>
-            </h1>
-          </div>
-          <div className="overflow-hidden mb-10">
-            <p className="text-lg md:text-xl text-[#001133]/80 font-medium leading-relaxed mckinsey-reveal max-w-2xl text-center">
-              We deliver structured, results-driven solutions that help organizations successfully plan, execute, and manage projects with absolute clarity and excellence.
-            </p>
-          </div>
-          
-          <div className="overflow-hidden p-6 -m-6 mckinsey-reveal">
-            <a href="#contact" className="block">
-              <MagneticButton className="group bg-gradient-to-r from-[#001133] to-[#002366] text-white px-10 py-5 text-xs font-bold tracking-[0.15em] uppercase shadow-[0_10px_30px_rgba(0,17,51,0.2)] rounded-sm">
-                Work With Us <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform text-[#D4AF37]" />
-              </MagneticButton>
+          <div className="hidden lg:flex items-center justify-end space-x-8 ml-auto">
+            <a className="font-sans font-bold tracking-wider uppercase text-xs text-slate-300 hover:text-[#D4AF37] transition-colors" href="#about">About Us</a>
+            <a className="font-sans font-bold tracking-wider uppercase text-xs text-slate-300 hover:text-[#D4AF37] transition-colors" href="#services">Services</a>
+            <a className="font-sans font-bold tracking-wider uppercase text-xs text-slate-300 hover:text-[#D4AF37] transition-colors" href="#methodology">Methodology</a>
+            <a className="font-sans font-bold tracking-wider uppercase text-xs text-slate-300 hover:text-[#D4AF37] transition-colors" href="#case-study">Case Studies</a>
+            <a className="font-sans font-bold tracking-wider uppercase text-xs text-slate-300 hover:text-[#D4AF37] transition-colors" href="#projects">Projects</a>
+            <a href="#contact" className="bg-[#D4AF37] text-[#0A1128] px-6 py-2.5 font-sans font-bold tracking-tight uppercase text-xs hover:bg-white hover:text-[#0A1128] transition-all rounded-sm ml-4">
+              Work With Us
             </a>
           </div>
         </div>
-      </section>
+      </nav>
 
-      {/* ABOUT & CREDENTIALS SECTION */}
-      <section id="about" className="py-24 bg-gradient-to-br from-[#001133] to-[#000511] text-white px-6 md:px-12 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-[#B76E79]/10 rounded-full blur-[120px] pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-[#D4AF37]/5 rounded-full blur-[120px] pointer-events-none" />
-
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-16 items-center relative z-10">
-          <div className="lg:col-span-5 overflow-hidden h-[600px] relative rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] border border-white/10">
-            <Image src="/images/founder.jpeg" alt="Precious Gift Fortune" fill className="object-cover parallax-image opacity-90" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#001133] via-[#001133]/20 to-transparent"></div>
-          </div>
-          <div className="lg:col-span-6 lg:col-start-7">
-            <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-[#D4AF37] mb-6 block mckinsey-reveal">About The Firm</span>
-            <h2 className="font-serif text-4xl md:text-6xl mb-8 leading-tight mckinsey-reveal text-transparent bg-clip-text bg-gradient-to-r from-white to-white/90">Precious Gift Fortune</h2>
-            <div className="h-1 w-16 bg-gradient-to-r from-[#B76E79] to-[#D4AF37] mb-8 mckinsey-reveal rounded-full"></div>
-            
-            <div className="space-y-6 text-white/90 text-lg font-medium leading-relaxed">
-              <p className="mckinsey-reveal">P.G.F is a professional services firm built on a foundation of structure, efficiency, and measurable results. We specialize in transforming ideas into well-executed outcomes.</p>
-              <p className="mckinsey-reveal">Founded by a professional with a background in Economics and extensive certifications, my methodology ensures that strategic vision is paired with rigorous, data-driven execution.</p>
-            </div>
-            
-            <div id="credentials" className="grid grid-cols-2 md:grid-cols-3 gap-8 mt-12 pt-12 border-t border-white/20 mckinsey-reveal">
-              <div>
-                <span className="block text-[#D4AF37] font-serif text-3xl mb-2">01</span>
-                <span className="text-[10px] font-bold tracking-[0.15em] uppercase text-white/70">Economics Degree</span>
-              </div>
-              <div>
-                <span className="block text-[#B76E79] font-serif text-3xl mb-2">02</span>
-                <span className="text-[10px] font-bold tracking-[0.15em] uppercase text-white/70">Certified PMP</span>
-              </div>
-              <div>
-                <span className="block text-[#D4AF37] font-serif text-3xl mb-2">03</span>
-                <span className="text-[10px] font-bold tracking-[0.15em] uppercase text-white/70">Event Mgt Cert</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SERVICES: THE BENTO GRID */}
-      <section id="services" className="py-24 px-6 md:px-12 max-w-7xl mx-auto">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 overflow-hidden">
-          <h2 className="font-serif text-4xl md:text-5xl text-[#001133] mckinsey-reveal">Firm Services</h2>
-          <span className="text-xs font-bold tracking-[0.2em] uppercase text-[#B76E79] mt-4 md:mt-0 mckinsey-reveal">What We Offer</span>
-        </div>
-
-        <div className="bento-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {services.map((service, i) => (
-            <div key={i} className={`bento-item bg-white/60 backdrop-blur-md p-10 rounded-xl border border-[#001133]/5 shadow-[0_10px_30px_rgba(0,0,0,0.03)] hover:shadow-[0_20px_40px_rgba(183,110,121,0.1)] hover:border-[#B76E79]/30 transition-all duration-500 flex flex-col justify-between group ${i === 0 || i === 3 ? 'lg:col-span-2' : ''}`}>
-              <div>
-                <div className="w-14 h-14 bg-gradient-to-br from-[#001133]/5 to-[#001133]/10 rounded-xl flex items-center justify-center mb-8 group-hover:bg-[#001133] transition-colors duration-500 shadow-inner">
-                  <service.icon className="text-[#001133] group-hover:text-[#D4AF37] transition-colors duration-500" size={28} />
-                </div>
-                <h3 className="font-serif text-2xl md:text-3xl mb-4 text-[#001133]">{service.title}</h3>
-                <p className="text-[#001133]/80 font-medium leading-relaxed">{service.desc}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* VISUALS: THE AUTO-SLIDER */}
-      <section className="py-24 bg-[#001133] border-y border-white/10 overflow-hidden relative">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[300px] bg-[#D4AF37]/5 rounded-full blur-[150px] pointer-events-none" />
-        <div className="max-w-7xl mx-auto px-6 md:px-12 mb-12 text-center relative z-10">
-          <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-[#D4AF37] mb-4 block mckinsey-reveal">Visual Execution</span>
-          <h2 className="font-serif text-4xl md:text-5xl text-white mckinsey-reveal">Event & Field Logistics</h2>
-        </div>
-        <ImageSlider />
-      </section>
-
-      {/* PORTFOLIO: ACCORDION + DYNAMIC IMAGE REVEAL */}
-      <section id="portfolio" className="py-32 px-6 md:px-12 max-w-7xl mx-auto">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 overflow-hidden">
-          <h2 className="font-serif text-4xl md:text-5xl text-[#001133] mckinsey-reveal">Our Projects</h2>
-          <span className="text-xs font-bold tracking-[0.2em] uppercase text-[#B76E79] mt-4 md:mt-0 mckinsey-reveal">Proven Results</span>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+      {/* --- HERO SECTION --- (Fixed Vertical Overlap Bug) */}
+      <section className="relative min-h-screen flex items-center pt-36 md:pt-48 lg:pt-48 overflow-hidden bg-gradient-to-br from-[#0A1128] to-[#050814] pb-16 md:pb-24">
+        <div className="relative z-10 w-full max-w-[1920px] mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-2 gap-10 md:gap-16 items-center">
           
-          <div className="lg:col-span-6 border-t border-[#001133]/20">
-            {projects.map((study, i) => (
-              <div 
-                key={i} 
-                className="group border-b border-[#001133]/20 py-6 cursor-pointer" 
-                onClick={() => setActiveProject(i === activeProject ? i : i)}
-                onMouseEnter={() => !isMobile && setActiveProject(i)}
-              >
-                <div className="flex justify-between items-center gap-4">
-                  <h3 className={`font-serif text-2xl transition-colors duration-300 ${activeProject === i ? 'text-[#B76E79]' : 'text-[#001133] group-hover:text-[#B76E79]'}`}>
-                    {study.title}
-                  </h3>
-                  <ChevronDown className={`text-[#001133]/60 transition-transform duration-500 ${activeProject === i ? 'rotate-180 text-[#B76E79]' : ''}`} />
-                </div>
-                <div className={`overflow-hidden transition-all duration-500 ease-in-out ${activeProject === i ? 'max-h-40 opacity-100 mt-4' : 'max-h-0 opacity-0'}`}>
-                  <p className="text-[#001133]/80 font-medium mb-3">{study.desc}</p>
-                  <div className="flex gap-6 text-[10px] font-bold tracking-[0.15em] uppercase text-[#001133]/70">
-                    <span>Client: {study.client}</span>
-                    <span>Year: {study.year}</span>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+          <div className="flex flex-col space-y-6 md:space-y-8">
+            <div className="space-y-4">
+              <span className="inline-block text-[#D4AF37] font-sans text-[0.65rem] md:text-[0.70rem] font-semibold tracking-[0.2em] uppercase leading-relaxed">
+                Project Management | Event Strategy | Business Solutions
+              </span>
+              <h1 className="font-serif text-4xl md:text-6xl lg:text-7xl leading-[1.15] tracking-tight text-white max-w-xl">
+                <span className="font-extrabold">Structured Solutions.</span><br/>
+                <span className="italic font-light text-[#D4AF37]">Measurable Results.</span>
+              </h1>
+              <p className="font-sans text-sm md:text-base lg:text-lg text-slate-300 leading-relaxed max-w-lg mt-4">
+                We deliver structured, results-driven solutions that help organizations successfully plan, execute, and manage projects, events, and business operations with clarity and excellence.
+              </p>
+            </div>
 
-          <div className="lg:col-span-6 h-[400px] md:h-[500px] rounded-2xl overflow-hidden relative shadow-2xl border border-[#001133]/10">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeProject}
-                initial={{ opacity: 0, scale: 1.05 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.6, ease: "easeInOut" }}
-                className="absolute inset-0"
-              >
-                <Image 
-                  src={`/images/${projects[activeProject].img}`} 
-                  alt={projects[activeProject].title} 
-                  fill 
-                  className="object-cover" 
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#001133]/80 via-transparent to-transparent"></div>
-                <div className="absolute bottom-6 left-6 right-6">
-                  <p className="text-white font-serif text-2xl font-bold drop-shadow-md">{projects[activeProject].title}</p>
-                </div>
-              </motion.div>
-            </AnimatePresence>
-          </div>
-
-        </div>
-      </section>
-
-      {/* CONTACT: CORPORATE FORM */}
-      <section id="contact" className="py-24 bg-[#E9E8E3] px-6 md:px-12 border-t border-[#001133]/5 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-[#B76E79]/5 rounded-full blur-[120px] pointer-events-none" />
-        
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-16 relative z-10">
-          <div className="lg:col-span-5">
-            <h2 className="font-serif text-4xl md:text-5xl leading-tight mb-6 text-[#001133]">Let's partner to deliver <br />results that matter.</h2>
-            <p className="text-[#001133]/80 text-lg font-medium mb-12">Available for projects, consulting, and strategic collaborations.</p>
-            
-            <div className="space-y-8 pt-8 border-t border-[#001133]/20">
-              <div>
-                <span className="block text-[10px] font-bold tracking-[0.15em] uppercase text-[#001133]/70 mb-2">Direct Email</span>
-                <a href="mailto:preciousgiftfortune@gmail.com" className="flex items-center gap-3 text-lg font-serif text-[#001133] hover:text-[#B76E79] transition-colors">
-                  <div className="w-8 h-8 rounded-full bg-[#001133]/10 flex items-center justify-center"><MessageCircle size={14} /></div>
-                  preciousgiftfortune@gmail.com
-                </a>
-              </div>
-              <div>
-                <span className="block text-[10px] font-bold tracking-[0.15em] uppercase text-[#001133]/70 mb-2">WhatsApp</span>
-                <a href="https://wa.me/2348056712983" target="_blank" rel="noreferrer" className="flex items-center gap-3 text-lg font-serif text-[#001133] hover:text-[#B76E79] transition-colors">
-                  <div className="w-8 h-8 rounded-full bg-[#001133]/10 flex items-center justify-center"><MessageCircle size={14} /></div>
-                  +234 8056712983
-                </a>
-              </div>
-              <div>
-                <span className="block text-[10px] font-bold tracking-[0.15em] uppercase text-[#001133]/70 mb-2">Network</span>
-                <a href="https://linkedin.com/in/preciousgiftfortune" target="_blank" rel="noreferrer" className="flex items-center gap-3 text-lg font-serif text-[#001133] hover:text-[#B76E79] transition-colors">
-                  <div className="w-8 h-8 rounded-full bg-[#001133]/10 flex items-center justify-center"><Link size={14} /></div>
-                  Precious Gift Fortune | LinkedIn
-                </a>
-              </div>
+            <div className="flex flex-col sm:flex-row gap-4 pt-2">
+              <a href="#contact" className="bg-[#D4AF37] text-[#0A1128] px-8 py-4 text-center font-sans font-bold tracking-tight uppercase text-sm hover:bg-white transition-all rounded-sm">
+                Work With Us
+              </a>
+              <a href="#projects" className="flex items-center justify-center gap-3 px-8 py-4 font-sans font-bold tracking-tight uppercase text-sm text-white border border-white/20 hover:bg-white/5 transition-all rounded-sm">
+                <span>View Our Projects</span>
+              </a>
             </div>
           </div>
 
-          <div className="lg:col-span-7 bg-white p-8 md:p-12 rounded-2xl shadow-[0_15px_40px_rgba(0,0,0,0.05)] border border-[#001133]/10">
-            {isSubmitted ? (
-              <div className="h-full flex flex-col items-center justify-center text-center py-12">
-                <CheckCircle2 className="text-[#4ade80] mb-6" size={48} />
-                <h3 className="text-2xl font-serif mb-3 text-[#001133]">Inquiry Logged</h3>
-                <p className="text-[#001133]/80">A representative will contact you shortly.</p>
+          <div className="relative group mt-8 lg:mt-0 flex justify-center items-center h-[300px] md:h-[400px] lg:h-[450px] rounded-xl bg-gradient-to-br from-white/5 to-transparent border border-white/5 shadow-2xl overflow-hidden cursor-grab active:cursor-grabbing z-40">
+            <SpinningLogo />
+          </div>
+
+        </div>
+      </section>
+
+      {/* --- WHO WE ARE & WHAT WE DO --- */}
+      <section id="about" className="bg-slate-50 py-16 md:py-24 px-6 md:px-12 text-[#0A1128]">
+        <div className="max-w-[1920px] mx-auto">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12 max-w-6xl mx-auto">
+            <div className="bg-white p-8 md:p-12 rounded-2xl shadow-lg border-t-4 border-[#0A1128] flex flex-col justify-center">
+              <h2 className="font-serif font-extrabold text-3xl md:text-4xl text-[#0A1128] mb-6">Who We Are</h2>
+              <div className="space-y-4">
+                <p className="font-sans text-sm md:text-base lg:text-lg text-slate-600 leading-relaxed">
+                  We are a project management and operations support team focused on helping individuals and organizations execute projects with clarity, structure, and measurable results.
+                </p>
+                <p className="font-sans text-sm md:text-base lg:text-lg text-slate-600 leading-relaxed">
+                  We understand that strong ideas are common—but successful execution is not. Many projects lose direction due to poor planning, weak systems, and lack of coordination. Our role is to bring order, structure, and control—ensuring every project is properly managed and successfully delivered.
+                </p>
               </div>
-            ) : (
-              <form onSubmit={handleContactSubmit} className="space-y-8">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <div>
-                    <label htmlFor="fullName" className="block text-[10px] font-bold tracking-[0.15em] uppercase text-[#001133]/70 mb-2">Full Name</label>
-                    <input id="fullName" type="text" required value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} className="w-full bg-transparent border-b border-[#001133]/30 py-3 text-[#001133] focus:outline-none focus:border-[#B76E79] transition-colors" />
-                  </div>
-                  <div>
-                    <label htmlFor="emailAddress" className="block text-[10px] font-bold tracking-[0.15em] uppercase text-[#001133]/70 mb-2">Corporate Email</label>
-                    <input id="emailAddress" type="email" required value={formData.email} onChange={(e) => setFormData({...formData, email: e.target.value})} className="w-full bg-transparent border-b border-[#001133]/30 py-3 text-[#001133] focus:outline-none focus:border-[#B76E79] transition-colors" />
-                  </div>
-                </div>
-                <div>
-                  <label htmlFor="organization" className="block text-[10px] font-bold tracking-[0.15em] uppercase text-[#001133]/70 mb-2">Organization</label>
-                  <input id="organization" type="text" value={formData.company} onChange={(e) => setFormData({...formData, company: e.target.value})} className="w-full bg-transparent border-b border-[#001133]/30 py-3 text-[#001133] focus:outline-none focus:border-[#B76E79] transition-colors" />
-                </div>
-                <div>
-                  <label htmlFor="projectScope" className="block text-[10px] font-bold tracking-[0.15em] uppercase text-[#001133]/70 mb-2">Project Scope</label>
-                  <textarea id="projectScope" rows={4} required value={formData.message} onChange={(e) => setFormData({...formData, message: e.target.value})} className="w-full bg-transparent border-b border-[#001133]/30 py-3 text-[#001133] focus:outline-none focus:border-[#B76E79] transition-colors resize-none"></textarea>
-                </div>
-                
-                <div className="pt-4">
-                  <MagneticButton 
-                    type="submit"
-                    disabled={isSubmitting} 
-                    className="w-full md:w-auto bg-gradient-to-r from-[#001133] to-[#002366] text-white px-8 py-4 text-xs font-bold tracking-[0.15em] uppercase hover:shadow-lg transition-all rounded-sm disabled:opacity-50"
-                  >
-                    {isSubmitting ? <><Loader2 className="animate-spin" size={16} /> Processing</> : 'Submit Request'}
-                  </MagneticButton>
-                </div>
-              </form>
-            )}
+            </div>
+
+            <div className="bg-white p-8 md:p-12 rounded-2xl shadow-lg border-t-4 border-[#D4AF37] flex flex-col justify-center">
+              <h2 className="font-serif font-extrabold text-3xl md:text-4xl text-[#0A1128] mb-6">What We Do</h2>
+              <div className="space-y-4">
+                <p className="font-sans text-sm md:text-base lg:text-lg text-slate-600 leading-relaxed">
+                  We work with clients to transform ideas into well-executed outcomes. From initial concept to final delivery, we provide the strategy, systems, and oversight required to move projects forward with confidence.
+                </p>
+                <p className="font-sans text-sm md:text-base lg:text-lg text-slate-600 leading-relaxed">
+                  Our expertise covers project execution, event production and coordination, operational improvement, and team development—always with a focus on efficiency, accountability, and results.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* CORPORATE FOOTER */}
-      <footer className="bg-[#001133] py-12 px-6 md:px-12 text-white/60 text-[10px] font-bold tracking-[0.2em] uppercase">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
-          <p>&copy; {new Date().getFullYear()} P.G.F. Consulting Firm.</p>
-          <div className="flex gap-6">
-            <a href="#" className="hover:text-[#D4AF37] transition-colors">Privacy Policy</a>
-            <a href="#" className="hover:text-[#D4AF37] transition-colors">Terms of Service</a>
+      {/* --- OUR APPROACH (THE METHODOLOGY) --- */}
+      <section id="methodology" className="bg-white py-16 md:py-24 px-6 md:px-12 border-t border-slate-200">
+        <div className="max-w-[1920px] mx-auto">
+          <div className="text-center mb-12 md:mb-16">
+            <h2 className="font-serif font-extrabold text-3xl md:text-4xl lg:text-5xl text-[#0A1128] mb-4">Our Approach</h2>
+            <p className="text-slate-600 font-sans max-w-2xl mx-auto text-sm md:text-base lg:text-lg">Our work is built on a structured, results-driven process. We don’t rely on guesswork—we implement systems that make execution predictable and effective.</p>
           </div>
-          <p>Design By <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FFDF00] to-[#FF4500]">DOMINAE STUDIOS</span></p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-8 max-w-6xl mx-auto">
+            <div className="bg-slate-50 p-6 md:p-8 rounded-xl border-t-4 border-[#0A1128] shadow-sm hover:shadow-lg transition-all duration-300">
+              <span className="text-3xl md:text-4xl font-serif font-black text-slate-200 block mb-4">01</span>
+              <h3 className="font-serif font-bold text-lg md:text-xl text-[#0A1128] mb-3">Clarity First</h3>
+              <p className="text-slate-600 text-xs md:text-sm font-sans">Defining clear goals, scope, and direction.</p>
+            </div>
+            <div className="bg-slate-50 p-6 md:p-8 rounded-xl border-t-4 border-[#0A1128] shadow-sm hover:shadow-lg transition-all duration-300">
+              <span className="text-3xl md:text-4xl font-serif font-black text-slate-200 block mb-4">02</span>
+              <h3 className="font-serif font-bold text-lg md:text-xl text-[#0A1128] mb-3">Structured Planning</h3>
+              <p className="text-slate-600 text-xs md:text-sm font-sans">Building organized, actionable frameworks.</p>
+            </div>
+            <div className="bg-[#0A1128] p-6 md:p-8 rounded-xl border-t-4 border-[#D4AF37] shadow-xl transform lg:-translate-y-4 transition-transform">
+              <span className="text-3xl md:text-4xl font-serif font-black text-white/10 block mb-4">03</span>
+              <h3 className="font-serif font-bold text-lg md:text-xl text-white mb-3">Disciplined Execution</h3>
+              <p className="text-slate-300 text-xs md:text-sm font-sans">Ensuring consistent and timely delivery.</p>
+            </div>
+            <div className="bg-slate-50 p-6 md:p-8 rounded-xl border-t-4 border-[#0A1128] shadow-sm hover:shadow-lg transition-all duration-300">
+              <span className="text-3xl md:text-4xl font-serif font-black text-slate-200 block mb-4">04</span>
+              <h3 className="font-serif font-bold text-lg md:text-xl text-[#0A1128] mb-3">Continuous Monitoring</h3>
+              <p className="text-slate-600 text-xs md:text-sm font-sans">Tracking progress and refining where necessary.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* --- WHO WE WORK WITH --- */}
+      <section className="bg-slate-100 py-16 md:py-24 px-6 md:px-12 border-t border-slate-200 text-[#0A1128]">
+        <div className="max-w-[1920px] mx-auto">
+          <div className="text-center mb-12 md:mb-16">
+            <h2 className="font-serif font-extrabold text-3xl md:text-4xl lg:text-5xl text-[#0A1128] mb-4">Who We Work With</h2>
+            <div className="w-16 md:w-24 h-1 bg-[#D4AF37] mx-auto"></div>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 max-w-6xl mx-auto">
+            <div className="bg-white p-6 md:p-8 rounded-xl shadow-sm border border-slate-200 flex flex-col items-center text-center">
+              <div className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-[#0A1128]/5 flex items-center justify-center mb-4 md:mb-6">
+                <span className="material-symbols-outlined text-[#0A1128] text-2xl md:text-3xl">school</span>
+              </div>
+              <h3 className="font-serif font-bold text-lg md:text-xl mb-3">Educational Institutions</h3>
+              <p className="text-slate-600 font-sans text-xs md:text-sm leading-relaxed">
+                Supporting school networks managing academic programs, student initiatives, and large-scale activities.
+              </p>
+            </div>
+            
+            <div className="bg-white p-6 md:p-8 rounded-xl shadow-sm border border-slate-200 flex flex-col items-center text-center">
+              <div className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-[#D4AF37]/10 flex items-center justify-center mb-4 md:mb-6">
+                <span className="material-symbols-outlined text-[#D4AF37] text-2xl md:text-3xl">domain</span>
+              </div>
+              <h3 className="font-serif font-bold text-lg md:text-xl mb-3">Organizations & Teams</h3>
+              <p className="text-slate-600 font-sans text-xs md:text-sm leading-relaxed">
+                Assisting teams seeking structured project execution, systemic clarity, and operational efficiency.
+              </p>
+            </div>
+
+            <div className="bg-white p-6 md:p-8 rounded-xl shadow-sm border border-slate-200 flex flex-col items-center text-center">
+              <div className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-[#0A1128]/5 flex items-center justify-center mb-4 md:mb-6">
+                <span className="material-symbols-outlined text-[#0A1128] text-2xl md:text-3xl">person</span>
+              </div>
+              <h3 className="font-serif font-bold text-lg md:text-xl mb-3">Individuals & Leaders</h3>
+              <p className="text-slate-600 font-sans text-xs md:text-sm leading-relaxed">
+                Partnering with leaders handling important, high-impact projects that require precision and reliability.
+              </p>
+            </div>
+          </div>
+          
+          <p className="text-center text-[#D4AF37] font-bold italic mt-8 md:mt-12 max-w-2xl mx-auto px-4 text-sm md:text-base">
+            If your work requires coordination, clarity, and reliable delivery, we are positioned to support you.
+          </p>
+        </div>
+      </section>
+
+      {/* --- FOUNDER'S NOTE --- */}
+      <section className="bg-[#0A1128] py-16 md:py-24 px-6 md:px-12 text-white overflow-hidden">
+        <div className="max-w-6xl mx-auto">
+          <div className="flex flex-col lg:flex-row gap-10 lg:gap-16 items-center bg-white/5 border border-white/10 p-6 md:p-12 rounded-3xl shadow-2xl backdrop-blur-sm">
+            
+            <div className="w-full sm:w-2/3 lg:w-2/5 aspect-square lg:aspect-[3/4] rounded-2xl overflow-hidden border-4 border-[#D4AF37]/30 shadow-2xl flex-shrink-0 relative">
+               <Image src="/images/founder.jpeg" alt="Precious Gift Fortune" fill className="object-cover object-top" sizes="(max-width: 1024px) 100vw, 40vw" />
+               <div className="absolute inset-0 bg-gradient-to-t from-[#0A1128]/60 to-transparent"></div>
+            </div>
+
+            <div className="w-full lg:w-3/5 flex flex-col justify-center space-y-6 relative">
+              <span className="material-symbols-outlined text-[#D4AF37] absolute -top-4 md:-top-8 -left-2 md:-left-8 opacity-20 text-6xl md:text-8xl hidden sm:block">format_quote</span>
+              
+              <h3 className="font-serif font-bold text-2xl md:text-3xl lg:text-4xl text-white relative z-10">The Founder's Note</h3>
+              
+              <p className="text-slate-200 font-serif text-lg md:text-xl lg:text-2xl leading-relaxed italic relative z-10">
+                "This work is driven by a simple belief: projects succeed when there is structure behind the vision."
+              </p>
+              
+              <p className="text-slate-400 font-sans text-sm md:text-base lg:text-lg leading-relaxed relative z-10">
+                With a background in project management, event coordination, and process improvement, I have seen how easily great ideas lose direction without proper systems in place. I started this work to help individuals and organizations move from uncertainty and inefficiency to clarity, coordination, and results.
+              </p>
+              
+              <div className="pt-6 border-t border-white/10 relative z-10">
+                <h4 className="text-white font-bold font-sans uppercase tracking-widest text-xs md:text-sm mb-1">Precious Gift Fortune</h4>
+                <p className="text-[#D4AF37] text-[10px] md:text-xs font-sans uppercase tracking-widest">Lead Consultant, P.G.F.</p>
+              </div>
+            </div>
+            
+          </div>
+        </div>
+      </section>
+
+      {/* --- OUR SERVICES --- */}
+      <section id="services" className="bg-slate-50 py-16 md:py-24 px-6 md:px-12 border-t border-slate-200">
+        <div className="max-w-[1920px] mx-auto">
+          <div className="mb-12 md:mb-16">
+            <h2 className="font-serif font-extrabold text-3xl md:text-4xl lg:text-5xl text-[#0A1128] tracking-tighter mb-4">Our Services</h2>
+            <div className="w-16 md:w-24 h-1 md:h-2 bg-[#D4AF37]"></div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+            <div className="bg-[#0A1128] rounded-xl p-6 md:p-8 flex flex-col hover:-translate-y-2 transition-transform duration-300">
+              <h3 className="font-serif font-bold text-xl md:text-2xl text-white mb-3 md:mb-4">Project Management</h3>
+              <p className="text-slate-300 text-xs md:text-sm mb-6 flex-grow">Structured project management solutions from initiation to completion. We offer planning, scheduling, risk management, and team coordination.</p>
+              <div className="bg-[#D4AF37]/10 p-3 rounded border border-[#D4AF37]/20">
+                <span className="text-[#D4AF37] text-[10px] md:text-xs font-bold uppercase tracking-widest block mb-1">Outcome</span>
+                <span className="text-white text-xs md:text-sm">Projects delivered efficiently, on time, and within scope.</span>
+              </div>
+            </div>
+
+            <div className="bg-[#0A1128] rounded-xl p-6 md:p-8 flex flex-col hover:-translate-y-2 transition-transform duration-300 border-b-4 border-[#D4AF37]">
+              <h3 className="font-serif font-bold text-xl md:text-2xl text-white mb-3 md:mb-4">Event Management</h3>
+              <p className="text-slate-300 text-xs md:text-sm mb-6 flex-grow">We plan and execute well-organized, impactful events including logistics, team coordination, and program structuring.</p>
+              <div className="bg-[#D4AF37]/10 p-3 rounded border border-[#D4AF37]/20">
+                <span className="text-[#D4AF37] text-[10px] md:text-xs font-bold uppercase tracking-widest block mb-1">Outcome</span>
+                <span className="text-white text-xs md:text-sm">Seamless and professionally executed events.</span>
+              </div>
+            </div>
+
+            <div className="bg-[#0A1128] rounded-xl p-6 md:p-8 flex flex-col hover:-translate-y-2 transition-transform duration-300">
+              <h3 className="font-serif font-bold text-xl md:text-2xl text-white mb-3 md:mb-4">Negotiation & Stakeholders</h3>
+              <p className="text-slate-300 text-xs md:text-sm mb-6 flex-grow">We facilitate effective communication, stakeholder engagement strategies, and conflict resolution.</p>
+              <div className="bg-[#D4AF37]/10 p-3 rounded border border-[#D4AF37]/20">
+                <span className="text-[#D4AF37] text-[10px] md:text-xs font-bold uppercase tracking-widest block mb-1">Outcome</span>
+                <span className="text-white text-xs md:text-sm">Strong relationships and mutually beneficial outcomes.</span>
+              </div>
+            </div>
+
+            <div className="bg-[#0A1128] rounded-xl p-6 md:p-8 flex flex-col hover:-translate-y-2 transition-transform duration-300">
+              <h3 className="font-serif font-bold text-xl md:text-2xl text-white mb-3 md:mb-4">Data Analysis & Insights</h3>
+              <p className="text-slate-300 text-xs md:text-sm mb-6 flex-grow">We support decision-making through data interpretation, performance tracking, and insight generation.</p>
+              <div className="bg-[#D4AF37]/10 p-3 rounded border border-[#D4AF37]/20">
+                <span className="text-[#D4AF37] text-[10px] md:text-xs font-bold uppercase tracking-widest block mb-1">Outcome</span>
+                <span className="text-white text-xs md:text-sm">Data-driven strategies and improved results.</span>
+              </div>
+            </div>
+
+             <div className="bg-[#0A1128] rounded-xl p-6 md:p-8 flex flex-col hover:-translate-y-2 transition-transform duration-300">
+              <h3 className="font-serif font-bold text-xl md:text-2xl text-white mb-3 md:mb-4">Business & Process Support</h3>
+              <p className="text-slate-300 text-xs md:text-sm mb-6 flex-grow">We improve operational efficiency through process review, workflow optimization, and operational support.</p>
+              <div className="bg-[#D4AF37]/10 p-3 rounded border border-[#D4AF37]/20">
+                <span className="text-[#D4AF37] text-[10px] md:text-xs font-bold uppercase tracking-widest block mb-1">Outcome</span>
+                <span className="text-white text-xs md:text-sm">Streamlined and scalable operations.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* --- FLAGSHIP CASE STUDY --- */}
+      <section id="case-study" className="bg-[#0A1128] py-16 md:py-24 px-6 md:px-12 border-t border-white/10">
+        <div className="max-w-[1920px] mx-auto">
+          <div className="text-center max-w-4xl mx-auto mb-12 md:mb-16">
+            <span className="text-[#D4AF37] font-sans text-[10px] md:text-xs tracking-[0.2em] uppercase font-bold">Flagship Case Study</span>
+            <h2 className="text-white font-serif text-3xl md:text-5xl lg:text-6xl font-extrabold mt-4 mb-4 md:mb-6">
+              Launching a Hybrid Culinary School & Business Space
+            </h2>
+            <p className="text-slate-300 text-sm md:text-lg font-sans">
+              Supported the setup and launch of a culinary training business, combining a functional physical workspace with a virtual learning system to expand reach and improve accessibility.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 md:gap-16 items-start max-w-7xl mx-auto">
+            <div className="space-y-8 md:space-y-12">
+              <div>
+                <h3 className="text-xl md:text-2xl font-serif font-bold text-white mb-3 md:mb-4 border-l-4 border-[#D4AF37] pl-4">The Situation</h3>
+                <p className="text-slate-300 font-sans leading-relaxed text-sm md:text-base">The client, a culinary professional, needed to establish a business space for training and production, reach students who could not attend physically, and deliver structured, interactive learning experiences. There was no clear system in place to execute these effectively.</p>
+              </div>
+
+              <div>
+                <h3 className="text-xl md:text-2xl font-serif font-bold text-white mb-3 md:mb-4 border-l-4 border-[#D4AF37] pl-4">Our Objective</h3>
+                <p className="text-slate-300 font-sans leading-relaxed text-sm md:text-base">To design and implement a structured approach that would enable both physical and remote training, set up a practical scalable business environment, and position the brand for visibility and early traction.</p>
+              </div>
+
+              <div>
+                <h3 className="text-xl md:text-2xl font-serif font-bold text-[#D4AF37] mb-4 md:mb-6 border-l-4 border-white/20 pl-4">Our Approach</h3>
+                <div className="space-y-4 md:space-y-6">
+                  <div className="bg-white/5 p-4 md:p-6 rounded-lg border border-white/10">
+                    <h4 className="text-white font-bold mb-1 md:mb-2 text-sm md:text-base">1. Virtual Learning System</h4>
+                    <p className="text-slate-400 text-xs md:text-sm">Introduced a live, interactive training model, allowing students to join remotely, follow demonstrations, and engage during sessions.</p>
+                  </div>
+                  <div className="bg-white/5 p-4 md:p-6 rounded-lg border border-white/10">
+                    <h4 className="text-white font-bold mb-1 md:mb-2 text-sm md:text-base">2. Business Space Setup</h4>
+                    <p className="text-slate-400 text-xs md:text-sm">Assessed resources, identified location, prioritized tools, and designed a layout supporting future expansion.</p>
+                  </div>
+                  <div className="bg-white/5 p-4 md:p-6 rounded-lg border border-white/10">
+                    <h4 className="text-white font-bold mb-1 md:mb-2 text-sm md:text-base">3. Branding & Positioning</h4>
+                    <p className="text-slate-400 text-xs md:text-sm">Aligned identity with target audience, creating a professional presentation for both physical and online engagement.</p>
+                  </div>
+                  <div className="bg-white/5 p-4 md:p-6 rounded-lg border border-white/10">
+                    <h4 className="text-white font-bold mb-1 md:mb-2 text-sm md:text-base">4. Marketing & Early Promotion</h4>
+                    <p className="text-slate-400 text-xs md:text-sm">Promoted the school to relevant audiences to create awareness and support early student acquisition ahead of launch.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-8 md:space-y-12">
+              <div className="grid grid-cols-2 gap-3 md:gap-4">
+                <div className="col-span-2 h-48 md:h-64 lg:h-80 bg-slate-800 rounded-xl overflow-hidden relative shadow-lg border border-white/10 flex-shrink-0">
+                  <Image src="/images/culinary-1.jpeg" alt="Culinary Academy Setup" fill className="object-cover" sizes="(max-width: 1024px) 100vw, 50vw" />
+                  <div className="absolute bottom-2 md:bottom-4 left-2 md:left-4 bg-[#0A1128]/90 backdrop-blur px-3 md:px-4 py-1 md:py-2 text-[8px] md:text-[10px] lg:text-xs text-white uppercase tracking-widest rounded shadow-lg border border-white/10 z-10">Business Space Established</div>
+                </div>
+                <div className="h-32 md:h-48 lg:h-56 bg-slate-800 rounded-xl overflow-hidden relative shadow-lg border border-white/10 flex-shrink-0">
+                  <Image src="/images/culinary-2.jpeg" alt="Culinary Training Action" fill className="object-cover" sizes="(max-width: 1024px) 50vw, 25vw" />
+                </div>
+                <div className="h-32 md:h-48 lg:h-56 bg-slate-800 rounded-xl overflow-hidden relative shadow-lg border border-white/10 flex-shrink-0">
+                  <Image src="/images/culinary-3.jpeg" alt="Virtual Training Prep" fill className="object-cover" sizes="(max-width: 1024px) 50vw, 25vw" />
+                </div>
+              </div>
+
+              <div className="bg-[#D4AF37] text-[#0A1128] p-6 md:p-8 rounded-xl shadow-2xl">
+                <h3 className="text-xl md:text-2xl font-serif font-black mb-3 md:mb-4">The Outcome</h3>
+                <ul className="space-y-2 md:space-y-3 font-sans font-medium text-xs md:text-sm lg:text-base">
+                  <li className="flex items-start gap-2 md:gap-3"><span className="mt-0.5">✔</span> Fully functional business space established.</li>
+                  <li className="flex items-start gap-2 md:gap-3"><span className="mt-0.5">✔</span> Virtual training system successfully implemented.</li>
+                  <li className="flex items-start gap-2 md:gap-3"><span className="mt-0.5">✔</span> Students enrolled ahead of official class launch.</li>
+                  <li className="flex items-start gap-2 md:gap-3"><span className="mt-0.5">✔</span> Private tutoring sessions initiated prior to full rollout.</li>
+                </ul>
+              </div>
+
+              <div className="bg-white/5 border border-white/10 p-6 md:p-8 rounded-xl relative">
+                <span className="material-symbols-outlined text-[#D4AF37] absolute top-4 md:top-6 right-4 md:right-6 opacity-30 text-4xl md:text-5xl">format_quote</span>
+                <p className="text-slate-300 italic font-serif text-base md:text-lg leading-relaxed relative z-10">
+                  "Everything is running smoothly so far. The setup has been effective, and we’ve already started getting students for private sessions."
+                </p>
+                <div className="mt-4 md:mt-6 border-t border-white/10 pt-4 relative z-10">
+                   <p className="text-[#D4AF37] font-bold text-xs md:text-sm uppercase tracking-widest">Culinary Professional</p>
+                   <p className="text-slate-500 text-[10px] md:text-xs uppercase tracking-widest">Academy Founder & Client</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* --- OUR OTHER PROJECTS --- */}
+      <section id="projects" className="bg-[#050814] py-16 md:py-24 px-6 md:px-12 border-t border-white/5">
+        <div className="max-w-[1920px] mx-auto">
+          <div className="text-center mb-12 md:mb-16">
+            <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl font-extrabold text-white mb-3 md:mb-4">Other Projects</h2>
+            <p className="text-[#D4AF37] uppercase tracking-widest font-bold text-xs md:text-sm lg:text-base">Turning Ideas into Results.</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 max-w-6xl mx-auto">
+            <div className="bg-[#0A1128] p-4 md:p-6 rounded-lg border-t-4 border-[#D4AF37] flex flex-col shadow-xl hover:-translate-y-1 transition-transform duration-300">
+              <div className="relative w-full h-48 md:h-64 lg:h-72 mb-4 md:mb-6 rounded-md overflow-hidden flex-shrink-0">
+                 <Image src="/images/eastercamp-2026.jpeg" alt="Easter Camp" fill className="object-cover" sizes="(max-width: 768px) 100vw, 50vw" />
+              </div>
+              <h3 className="text-lg md:text-xl lg:text-2xl font-serif font-bold text-white mb-2">Easter Camp Project</h3>
+              <p className="text-xs md:text-sm text-slate-400 mb-4 font-sans flex-grow">A structured program focused on mentorship, leadership, and personal development.</p>
+              <div className="bg-white/5 p-3 md:p-4 rounded-md mt-auto">
+                <p className="text-[10px] md:text-xs text-slate-300 mb-1"><strong>Our Role:</strong> Project Leadership & Execution</p>
+                <p className="text-[10px] md:text-xs text-[#D4AF37]"><strong>Outcome:</strong> Highly organized, impactful program delivery.</p>
+              </div>
+            </div>
+
+            <div className="bg-[#0A1128] p-4 md:p-6 rounded-lg border-t-4 border-white/20 flex flex-col shadow-xl hover:-translate-y-1 transition-transform duration-300">
+              <div className="relative w-full h-48 md:h-64 lg:h-72 mb-4 md:mb-6 rounded-md overflow-hidden flex-shrink-0">
+                 <Image src="/images/summercamp-1.jpeg" alt="Summer Camp" fill className="object-cover" sizes="(max-width: 768px) 100vw, 50vw" />
+              </div>
+              <h3 className="text-lg md:text-xl lg:text-2xl font-serif font-bold text-white mb-2">Summer Camp Program</h3>
+              <p className="text-xs md:text-sm text-slate-400 mb-4 font-sans flex-grow">A seasonal development camp designed to engage and mentor young boys through structured activities.</p>
+              <div className="bg-white/5 p-3 md:p-4 rounded-md mt-auto">
+                <p className="text-[10px] md:text-xs text-slate-300 mb-1"><strong>Our Role:</strong> Event Planning & Coordination</p>
+                <p className="text-[10px] md:text-xs text-[#D4AF37]"><strong>Outcome:</strong> Improved participant learning experience.</p>
+              </div>
+            </div>
+
+            <div className="bg-[#0A1128] p-4 md:p-6 rounded-lg border-t-4 border-white/20 flex flex-col shadow-xl hover:-translate-y-1 transition-transform duration-300">
+              <div className="relative w-full h-48 md:h-64 lg:h-72 mb-4 md:mb-6 rounded-md overflow-hidden flex-shrink-0">
+                 <Image src="/images/boystomen.jpeg" alt="Boys to Men Club" fill className="object-cover object-top" sizes="(max-width: 768px) 100vw, 50vw" />
+              </div>
+              <h3 className="text-lg md:text-xl lg:text-2xl font-serif font-bold text-white mb-2">Boys to Men Club</h3>
+              <p className="text-xs md:text-sm text-slate-400 mb-4 font-sans flex-grow">An ongoing mentorship initiative focused on guiding young boys into responsible young men.</p>
+              <div className="bg-white/5 p-3 md:p-4 rounded-md mt-auto">
+                <p className="text-[10px] md:text-xs text-slate-300 mb-1"><strong>Our Role:</strong> Program Coordination</p>
+                <p className="text-[10px] md:text-xs text-[#D4AF37]"><strong>Outcome:</strong> Consistent engagement and positive impact.</p>
+              </div>
+            </div>
+
+            <div className="bg-[#0A1128] p-4 md:p-6 rounded-lg border-t-4 border-white/20 flex flex-col shadow-xl hover:-translate-y-1 transition-transform duration-300">
+              <div className="relative w-full h-48 md:h-64 lg:h-72 mb-4 md:mb-6 rounded-md overflow-hidden flex-shrink-0">
+                 <Image src="/images/kingscrown-hub.jpeg" alt="Apprenticeship HUB" fill className="object-cover object-top" sizes="(max-width: 768px) 100vw, 50vw" />
+              </div>
+              <h3 className="text-lg md:text-xl lg:text-2xl font-serif font-bold text-white mb-2">Apprenticeship H.U.B</h3>
+              <p className="text-xs md:text-sm text-slate-400 mb-4 font-sans flex-grow">A skill-development initiative aimed at equipping young individuals with practical knowledge and growth opportunities.</p>
+              <div className="bg-white/5 p-3 md:p-4 rounded-md mt-auto">
+                <p className="text-[10px] md:text-xs text-slate-300 mb-1"><strong>Our Role:</strong> Project Support & Coordination</p>
+                <p className="text-[10px] md:text-xs text-[#D4AF37]"><strong>Outcome:</strong> Enhanced skill acquisition and youth empowerment.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* --- FOOTER & CONTACT --- */}
+      <footer id="contact" className="bg-[#0A1128] text-white pt-16 md:pt-24 pb-8 md:pb-12 border-t border-[#D4AF37]/20">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 md:gap-16 px-6 md:px-12 max-w-[1920px] mx-auto">
+          
+          <div className="space-y-6 md:space-y-8 bg-white/5 p-6 md:p-10 rounded-xl border border-white/10 shadow-2xl">
+            <div>
+              <h2 className="text-2xl md:text-3xl lg:text-4xl font-serif font-extrabold text-white mb-2">Let’s partner to deliver results.</h2>
+              <p className="text-slate-400 font-sans text-xs md:text-sm lg:text-base">Available for projects, consulting, and strategic collaborations.</p>
+              <p className="text-[#D4AF37] font-bold mt-2 md:mt-4 italic text-xs md:text-sm lg:text-base">If you’re looking for a more structured, reliable approach to executing your projects, we’d be glad to support you.</p>
+            </div>
+            
+            <form action="https://api.web3forms.com/submit" method="POST" className="space-y-3 md:space-y-4">
+              <input type="hidden" name="access_key" value="87a35a50-2058-4970-af16-76c4c8d6a2f7" />
+              <input type="hidden" name="subject" value="New Executive Inquiry from P.G.F. Website" />
+              <input type="hidden" name="from_name" value="P.G.F. Automated System" />
+              <input type="hidden" name="replyto" value="email" />
+              <input type="checkbox" name="botcheck" className="hidden" style={{ display: 'none' }} />
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
+                <input type="text" name="name" required placeholder="Your Name" className="w-full bg-[#050814] border border-white/10 rounded-sm px-3 md:px-4 py-2 md:py-3 text-xs md:text-sm text-white focus:outline-none focus:border-[#D4AF37] transition-colors" />
+                <input type="email" name="email" required placeholder="Your Email" className="w-full bg-[#050814] border border-white/10 rounded-sm px-3 md:px-4 py-2 md:py-3 text-xs md:text-sm text-white focus:outline-none focus:border-[#D4AF37] transition-colors" />
+              </div>
+              <textarea name="message" required placeholder="Tell us about your project..." rows={4} className="w-full bg-[#050814] border border-white/10 rounded-sm px-3 md:px-4 py-2 md:py-3 text-xs md:text-sm text-white focus:outline-none focus:border-[#D4AF37] transition-colors resize-none"></textarea>
+              
+              <button type="submit" className="w-full bg-[#D4AF37] text-[#0A1128] font-sans font-bold uppercase tracking-widest px-4 md:px-6 py-3 md:py-4 text-xs md:text-sm rounded-sm hover:bg-white transition-all duration-300">
+                Send Message
+              </button>
+            </form>
+          </div>
+
+          <div className="space-y-6 md:space-y-8 lg:justify-self-end lg:pt-8 w-full md:w-auto">
+            <h4 className="font-sans font-bold text-xs md:text-sm uppercase tracking-[0.2em] text-[#D4AF37] border-b border-white/10 pb-3 md:pb-4">Direct Contact</h4>
+            <ul className="space-y-4 md:space-y-6">
+              <li>
+                <a href="mailto:pgfconsultant01@gmail.com" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 md:gap-4 group cursor-pointer w-full p-2 rounded-lg hover:bg-white/5 transition-colors">
+                  <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center group-hover:border-[#D4AF37] group-hover:scale-110 transition-all flex-shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 md:h-5 md:w-5 text-[#D4AF37]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                  </div>
+                  <div className="overflow-hidden">
+                    <p className="text-[10px] md:text-xs text-slate-500 uppercase tracking-widest font-bold mb-0.5 md:mb-1">Email</p>
+                    <p className="text-sm md:text-base lg:text-lg font-sans text-white group-hover:text-[#D4AF37] transition-colors truncate">pgfconsultant01@gmail.com</p>
+                  </div>
+                </a>
+              </li>
+
+              <li>
+                <a href="https://wa.me/2348056712983" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 md:gap-4 group cursor-pointer w-full p-2 rounded-lg hover:bg-white/5 transition-colors">
+                  <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center group-hover:border-[#D4AF37] group-hover:scale-110 transition-all flex-shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 md:h-5 md:w-5 text-[#D4AF37]" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 0C5.385 0 0 5.383 0 12.029c0 2.124.553 4.195 1.604 6.014L.161 24l6.105-1.6c1.768.96 3.754 1.468 5.765 1.468 6.646 0 12.031-5.385 12.031-12.031C24.062 5.385 18.677 0 12.031 0zm.019 22.105c-1.921 0-3.802-.508-5.45-1.468l-3.828 1.004.996-3.801c-1.049-1.688-1.604-3.662-1.604-5.704 0-5.632 4.582-10.216 10.218-10.216 5.636 0 10.218 4.584 10.218 10.216 0 5.634-4.582 10.218-10.218 10.218z" /></svg>
+                  </div>
+                  <div>
+                    <p className="text-[10px] md:text-xs text-slate-500 uppercase tracking-widest font-bold mb-0.5 md:mb-1">WhatsApp</p>
+                    <p className="text-sm md:text-base lg:text-lg font-sans text-white group-hover:text-[#D4AF37] transition-colors">+234 8056712983</p>
+                  </div>
+                </a>
+              </li>
+
+              <li>
+                <a href="https://linkedin.com/in/precious-gift-fortune" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 md:gap-4 group cursor-pointer w-full p-2 rounded-lg hover:bg-white/5 transition-colors">
+                  <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center group-hover:border-[#D4AF37] group-hover:scale-110 transition-all flex-shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 md:h-5 md:w-5 text-[#D4AF37]" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                  </div>
+                  <div>
+                    <p className="text-[10px] md:text-xs text-slate-500 uppercase tracking-widest font-bold mb-0.5 md:mb-1">LinkedIn</p>
+                    <p className="text-sm md:text-base lg:text-lg font-sans text-white group-hover:text-[#D4AF37] transition-colors">Precious Gift Fortune</p>
+                  </div>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="max-w-[1920px] mx-auto px-6 md:px-12 mt-16 md:mt-24">
+          <div className="pt-6 md:pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-left">
+            <p className="text-slate-500 text-[10px] md:text-xs font-sans tracking-widest uppercase">
+              © 2026 P.G.F. Consulting. All rights reserved.
+            </p>
+            <p className="text-slate-500 text-[10px] md:text-xs font-sans tracking-widest uppercase opacity-80">
+              Designed by <span className="text-slate-300">Dominae Studios</span>
+            </p>
+          </div>
         </div>
       </footer>
     </main>
