@@ -2,11 +2,23 @@
 
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
-import SpinningLogo from '@/components/ui/SpinningLogo';
+import dynamic from 'next/dynamic';
+
+// Dynamically import the 3D logo so it doesn't slow down the mobile load time
+const SpinningLogo = dynamic(() => import('@/components/ui/SpinningLogo'), {
+  ssr: false,
+  loading: () => (
+    <div className="absolute inset-0 flex flex-col items-center justify-center space-y-4">
+      <div className="w-12 h-12 md:w-16 md:h-16 border-4 border-[#D4AF37]/20 border-t-[#D4AF37] rounded-full animate-spin"></div>
+      <p className="text-[#D4AF37] text-[10px] uppercase tracking-[0.3em] animate-pulse">Loading 3D Engine...</p>
+    </div>
+  ),
+});
 
 export default function Home() {
   const [showSplash, setShowSplash] = useState(true);
   const [fadeSplash, setFadeSplash] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false); // Mobile Menu State
 
   useEffect(() => {
     const fadeTimer = setTimeout(() => { setFadeSplash(true); }, 2500);
@@ -32,12 +44,14 @@ export default function Home() {
     <main className="bg-[#0A1128] text-white font-sans scroll-smooth overflow-x-hidden">
       
       {/* --- NAVIGATION --- */}
-      <nav className="fixed top-0 w-full z-50 bg-[#0A1128]/95 backdrop-blur-xl border-b border-white/10 transition-colors duration-300">
+      <nav className="fixed top-0 w-full z-[100] bg-[#0A1128]/95 backdrop-blur-xl border-b border-white/10 transition-colors duration-300">
         <div className="flex justify-between items-center px-6 md:px-12 py-4 md:py-5 max-w-[1920px] mx-auto">
+          
           <div className="flex items-center">
-             <Image src="/images/logo-transparent.png" alt="PGF Logo" width={200} height={80} style={{ width: 'auto', height: 'auto' }} className="h-12 md:h-16 lg:h-20 object-contain" priority />
+             <Image src="/images/logo-transparent.png" alt="PGF Logo" width={200} height={80} style={{ width: 'auto', height: 'auto' }} className="h-10 md:h-16 lg:h-20 object-contain" priority />
           </div>
           
+          {/* Desktop Menu */}
           <div className="hidden lg:flex items-center justify-end space-x-8 ml-auto">
             <a className="font-sans font-bold tracking-wider uppercase text-xs text-slate-300 hover:text-[#D4AF37] transition-colors" href="#about">About Us</a>
             <a className="font-sans font-bold tracking-wider uppercase text-xs text-slate-300 hover:text-[#D4AF37] transition-colors" href="#services">Services</a>
@@ -48,12 +62,36 @@ export default function Home() {
               Work With Us
             </a>
           </div>
+
+          {/* Mobile Hamburger Button */}
+          <button 
+            className="lg:hidden text-white hover:text-[#D4AF37] focus:outline-none z-[110]"
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+          >
+            {isMenuOpen ? (
+              <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+            ) : (
+              <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" /></svg>
+            )}
+          </button>
+        </div>
+
+        {/* Mobile Dropdown Menu */}
+        <div className={`lg:hidden fixed inset-x-0 top-[72px] md:top-[90px] bg-[#0A1128]/95 backdrop-blur-3xl border-b border-white/10 transition-all duration-300 ease-in-out origin-top ${isMenuOpen ? 'opacity-100 scale-y-100' : 'opacity-0 scale-y-0'} shadow-2xl`}>
+          <div className="flex flex-col px-6 py-8 space-y-6 text-center">
+            <a href="#about" onClick={() => setIsMenuOpen(false)} className="text-sm font-sans font-bold tracking-widest uppercase text-slate-200 hover:text-[#D4AF37]">About Us</a>
+            <a href="#services" onClick={() => setIsMenuOpen(false)} className="text-sm font-sans font-bold tracking-widest uppercase text-slate-200 hover:text-[#D4AF37]">Services</a>
+            <a href="#methodology" onClick={() => setIsMenuOpen(false)} className="text-sm font-sans font-bold tracking-widest uppercase text-slate-200 hover:text-[#D4AF37]">Methodology</a>
+            <a href="#case-study" onClick={() => setIsMenuOpen(false)} className="text-sm font-sans font-bold tracking-widest uppercase text-slate-200 hover:text-[#D4AF37]">Case Studies</a>
+            <a href="#projects" onClick={() => setIsMenuOpen(false)} className="text-sm font-sans font-bold tracking-widest uppercase text-slate-200 hover:text-[#D4AF37]">Projects</a>
+            <a href="#contact" onClick={() => setIsMenuOpen(false)} className="bg-[#D4AF37] text-[#0A1128] px-8 py-3 font-sans font-bold tracking-widest uppercase text-xs rounded-sm mx-auto w-max mt-4">Work With Us</a>
+          </div>
         </div>
       </nav>
 
-      {/* --- HERO SECTION --- (Fixed Vertical Overlap Bug) */}
-      <section className="relative min-h-screen flex items-center pt-36 md:pt-48 lg:pt-48 overflow-hidden bg-gradient-to-br from-[#0A1128] to-[#050814] pb-16 md:pb-24">
-        <div className="relative z-10 w-full max-w-[1920px] mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-2 gap-10 md:gap-16 items-center">
+      {/* --- HERO SECTION --- (Overlap Fix: Strict Top Padding) */}
+      <section className="relative w-full min-h-screen flex flex-col justify-center pt-[120px] md:pt-[150px] lg:pt-[180px] pb-16 overflow-hidden bg-gradient-to-br from-[#0A1128] to-[#050814]">
+        <div className="relative z-10 w-full max-w-[1920px] mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-2 gap-12 md:gap-16 items-center">
           
           <div className="flex flex-col space-y-6 md:space-y-8">
             <div className="space-y-4">
@@ -79,7 +117,8 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="relative group mt-8 lg:mt-0 flex justify-center items-center h-[300px] md:h-[400px] lg:h-[450px] rounded-xl bg-gradient-to-br from-white/5 to-transparent border border-white/5 shadow-2xl overflow-hidden cursor-grab active:cursor-grabbing z-40">
+          <div className="relative group flex justify-center items-center h-[300px] md:h-[400px] lg:h-[450px] rounded-xl bg-gradient-to-br from-white/5 to-transparent border border-white/5 shadow-2xl overflow-hidden cursor-grab active:cursor-grabbing z-40">
+            {/* Lazy-Loaded 3D Logo Component */}
             <SpinningLogo />
           </div>
 
