@@ -86,17 +86,17 @@ export default function Home() {
         </div>
       </nav>
 
-      {/* --- HERO SECTION --- (Bulletproof Top Padding Logic) */}
-      <section className="relative w-full overflow-hidden bg-gradient-to-br from-[#0A1128] to-[#050814] pt-[140px] md:pt-[160px] pb-16 lg:pt-0 lg:pb-0 lg:min-h-screen lg:flex lg:items-center">
-        <div className="relative z-10 w-full max-w-[1920px] mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-2 gap-12 md:gap-16">
+      {/* --- HERO SECTION --- (Bulletproof Standard Document Flow for Mobile) */}
+      <section className="relative w-full bg-gradient-to-br from-[#0A1128] to-[#050814] pt-36 sm:pt-40 pb-16 lg:pt-0 lg:pb-0 lg:min-h-screen lg:flex lg:items-center">
+        <div className="relative z-10 w-full max-w-[1920px] mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-2 gap-12 md:gap-16 mt-8 lg:mt-0">
           
-          <div className="flex flex-col space-y-6 md:space-y-8">
-            <div className="space-y-4">
+          <div className="flex flex-col space-y-6 md:space-y-8 overflow-visible">
+            <div className="space-y-4 pt-4 lg:pt-0">
               <span className="inline-block text-[#D4AF37] font-sans text-[0.65rem] md:text-[0.70rem] font-semibold tracking-[0.2em] uppercase leading-relaxed">
                 Project Management | Event Strategy | Business Solutions
               </span>
-              <h1 className="font-serif text-4xl md:text-6xl lg:text-7xl leading-[1.15] tracking-tight text-white max-w-xl">
-                <span className="font-extrabold">Structured Solutions.</span><br/>
+              <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-white max-w-xl leading-normal lg:leading-[1.15]">
+                Structured Solutions.<br />
                 <span className="italic font-light text-[#D4AF37]">Measurable Results.</span>
               </h1>
               <p className="font-sans text-sm md:text-base lg:text-lg text-slate-300 leading-relaxed max-w-lg mt-4">
