@@ -18,7 +18,7 @@ const SpinningLogo = dynamic(() => import('@/components/ui/SpinningLogo'), {
 export default function Home() {
   const [showSplash, setShowSplash] = useState(true);
   const [fadeSplash, setFadeSplash] = useState(false);
-  const [isMenuOpen, setIsMenuOpen] = useState(false); // Mobile Menu State
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   useEffect(() => {
     const fadeTimer = setTimeout(() => { setFadeSplash(true); }, 2500);
@@ -51,7 +51,6 @@ export default function Home() {
              <Image src="/images/logo-transparent.png" alt="PGF Logo" width={200} height={80} style={{ width: 'auto', height: 'auto' }} className="h-10 md:h-16 lg:h-20 object-contain" priority />
           </div>
           
-          {/* Desktop Menu */}
           <div className="hidden lg:flex items-center justify-end space-x-8 ml-auto">
             <a className="font-sans font-bold tracking-wider uppercase text-xs text-slate-300 hover:text-[#D4AF37] transition-colors" href="#about">About Us</a>
             <a className="font-sans font-bold tracking-wider uppercase text-xs text-slate-300 hover:text-[#D4AF37] transition-colors" href="#services">Services</a>
@@ -63,7 +62,6 @@ export default function Home() {
             </a>
           </div>
 
-          {/* Mobile Hamburger Button */}
           <button 
             className="lg:hidden text-white hover:text-[#D4AF37] focus:outline-none z-[110]"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
@@ -76,7 +74,6 @@ export default function Home() {
           </button>
         </div>
 
-        {/* Mobile Dropdown Menu */}
         <div className={`lg:hidden fixed inset-x-0 top-[72px] md:top-[90px] bg-[#0A1128]/95 backdrop-blur-3xl border-b border-white/10 transition-all duration-300 ease-in-out origin-top ${isMenuOpen ? 'opacity-100 scale-y-100' : 'opacity-0 scale-y-0'} shadow-2xl`}>
           <div className="flex flex-col px-6 py-8 space-y-6 text-center">
             <a href="#about" onClick={() => setIsMenuOpen(false)} className="text-sm font-sans font-bold tracking-widest uppercase text-slate-200 hover:text-[#D4AF37]">About Us</a>
@@ -89,9 +86,9 @@ export default function Home() {
         </div>
       </nav>
 
-      {/* --- HERO SECTION --- (The Final Bulletproof Layout Fix) */}
-      <section className="relative w-full min-h-[100svh] flex flex-col justify-start pt-[140px] md:pt-[160px] lg:pt-[180px] pb-16 overflow-hidden bg-gradient-to-br from-[#0A1128] to-[#050814]">
-        <div className="relative z-10 w-full max-w-[1920px] mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-2 gap-10 md:gap-16 my-auto">
+      {/* --- HERO SECTION --- (Bulletproof Top Padding Logic) */}
+      <section className="relative w-full overflow-hidden bg-gradient-to-br from-[#0A1128] to-[#050814] pt-[140px] md:pt-[160px] pb-16 lg:pt-0 lg:pb-0 lg:min-h-screen lg:flex lg:items-center">
+        <div className="relative z-10 w-full max-w-[1920px] mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-2 gap-12 md:gap-16">
           
           <div className="flex flex-col space-y-6 md:space-y-8">
             <div className="space-y-4">
@@ -118,7 +115,6 @@ export default function Home() {
           </div>
 
           <div className="relative group flex justify-center items-center h-[300px] md:h-[400px] lg:h-[450px] rounded-xl bg-gradient-to-br from-white/5 to-transparent border border-white/5 shadow-2xl overflow-hidden cursor-grab active:cursor-grabbing z-40">
-            {/* Lazy-Loaded 3D Logo Component */}
             <SpinningLogo />
           </div>
 
